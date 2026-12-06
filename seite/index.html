@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gehalt und Inflation – Proof of Concept</title>
+  <meta name="description" content="Wie viel Kaufkraft hat ein Gehalt seit einem bestimmten Monat verloren, und wie hoch müsste es heute sein? Monatsgenau gerechnet mit dem Verbraucherpreisindex des Statistischen Bundesamts, ab Januar 1991, auch in D-Mark.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://poc.deutschkaemer.info/inflationsrechner/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="poc.deutschkaemer.info">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Gehalt und Inflation">
+  <meta property="og:description" content="Kaufkraft eines Gehalts seit einem bestimmten Monat – monatsgenau mit dem Verbraucherpreisindex von Destatis.">
+  <meta property="og:url" content="https://poc.deutschkaemer.info/inflationsrechner/">
+  <meta name="color-scheme" content="dark light">
+  <meta name="darkreader-lock">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#0f1115">
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preload" href="vpi.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=5">
+  <link rel="stylesheet" href="seite.css?v=7">
+</head>
+<body>
+  <header class="kopf">
+    <div class="rahmen">
+      <a class="marke" href="/">poc<span>.deutschkaemer.info</span></a>
+      <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="hauptnavigation"><svg class="ikon auf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ikon zu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="menue-wort">Menü</span></button>
+      <nav id="hauptnavigation" aria-label="Hauptnavigation">
+        <a href="#rechner">Rechner</a>
+        <a href="#verlauf">Verlauf</a>
+        <a href="#anpassungen">Anpassungen</a>
+        <a href="#rechnung">So wird gerechnet</a>
+        <a href="#grenzen">Was der Index misst</a>
+        <a href="#daten">Daten</a>
+        <a href="#datenschutz">Datenschutz</a>
+        <a href="/">Alle PoCs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rahmen">
+    <section class="buehne" id="rechner" aria-labelledby="titel">
+      <div class="buehne-text">
+        <p class="kicker">Proof of Concept · Rechner</p>
+        <h1 id="titel" class="mit-zeichen"><svg class="projektzeichen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 19.5h17"/><path d="M5 16l4.2-4.4 3.3 2.6L19 7"/><path d="M15 7h4v4"/></svg><span>Gehalt und Inflation</span></h1>
+        <p class="lead">Wie viel Kaufkraft hat ein Gehalt seit einem bestimmten Monat verloren – und wie hoch müsste es heute sein, damit man sich davon genauso viel kaufen kann? Gerechnet wird monatsgenau mit dem Verbraucherpreisindex des Statistischen Bundesamts, zurück bis Januar 1991.</p>
+        <ul class="merkmale">
+          <li><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span><strong>Monatsgenau</strong> statt mit Jahresdurchschnitten, mit den amtlichen Indexständen</span></li>
+          <li><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M15 9.2a3.6 3.6 0 1 0 0 5.6M7.5 11h5M7.5 13.2h5"/></svg><span><strong>D-Mark</strong> für Gehälter vor 2002, umgerechnet zum Kurs der Bargeldumstellung</span></li>
+          <li><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 10-4-1.8-7-5.6-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span><strong>Bleibt im Browser:</strong> Eingaben werden nicht übertragen</span></li>
+        </ul>
+      </div>
+
+      <div class="rechner-karte">
+        <form class="rechner" id="formular" novalidate>
+          <div class="feld">
+            <label for="betrag">Gehalt damals</label>
+            <div class="betrag-zeile">
+              <input id="betrag" name="betrag" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="3.000" aria-describedby="w-hinweis">
+              <div class="waehrung" role="group" aria-label="Währung des Gehalts damals">
+                <button type="button" data-w="EUR" aria-pressed="true">€</button>
+                <button type="button" data-w="DEM" aria-pressed="false">DM</button>
+              </div>
+            </div>
+            <p class="feld-hinweis" id="w-hinweis" aria-live="polite">Brutto oder netto, im Monat oder im Jahr – für die Rechnung zählt nur das Verhältnis.</p>
+          </div>
+          <div class="feld-paar">
+            <div class="feld"><label for="ab-monat">Monat</label><select id="ab-monat"></select></div>
+            <div class="feld"><label for="ab-jahr">Jahr</label><select id="ab-jahr"></select></div>
+          </div>
+          <div class="feld">
+            <label for="heute" id="heute-label">Heutiges Gehalt <span class="optional">optional</span></label>
+            <div class="betrag-zeile">
+              <input id="heute" name="heute" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="heute-hinweis">
+              <span class="einheit" id="heute-einheit">€</span>
+            </div>
+            <p class="feld-hinweis" id="heute-hinweis">Zeigt, ob das Gehalt mit den Preisen Schritt gehalten hat. Bleibt „Gehalt damals“ leer, wird von hier zurückgerechnet.</p>
+          </div>
+          <details class="vergleich" id="vergleich">
+            <summary>Vergleichsmonat: <span id="bis-text">neuester Wert</span></summary>
+            <div class="feld-paar">
+              <div class="feld"><label for="bis-monat">Monat</label><select id="bis-monat"></select></div>
+              <div class="feld"><label for="bis-jahr">Jahr</label><select id="bis-jahr"></select></div>
+            </div>
+          </details>
+        </form>
+
+        <div class="ergebnis" id="ergebnis" aria-live="polite">
+          <div class="kz haupt">
+            <span class="kz-titel" id="e-noetig-titel">Gehalt mit gleicher Kaufkraft</span>
+            <b id="e-noetig">–</b>
+            <span id="e-noetig-text"></span>
+          </div>
+          <div class="kz">
+            <span class="kz-titel">Kaufkraftverlust ohne Erhöhung</span>
+            <b id="e-verlust">–</b>
+            <span id="e-verlust-text"></span>
+          </div>
+          <div class="kz" id="e-real" hidden>
+            <span class="kz-titel" id="e-real-titel">Heutiges Gehalt real</span>
+            <b id="e-real-wert">–</b>
+            <span id="e-real-text"></span>
+          </div>
+        </div>
+        <div class="rechner-fuss">
+          <p class="stand" id="stand">Indexwerte werden geladen …</p>
+          <div class="aktionen">
+            <button type="button" class="teilen" id="speichern">Eingaben speichern</button>
+            <button type="button" class="teilen" id="zuruecksetzen">Zurücksetzen</button>
+            <button type="button" class="teilen" id="teilen">Link kopieren</button>
+          </div>
+          <p class="stand speicher-status" id="speicher-status" aria-live="polite"></p>
+        </div>
+        <noscript><p class="feld-hinweis">Der Rechner braucht JavaScript.</p></noscript>
+      </div>
+    </section>
+
+    <section class="block" id="verlauf" aria-labelledby="verlauf-titel">
+      <div class="verlauf-kopf">
+        <h2 id="verlauf-titel">Verlauf</h2>
+        <div class="umschalter" role="group" aria-label="Ansicht des Diagramms">
+          <button type="button" data-ansicht="gehalt" aria-pressed="true">Gehalt</button>
+          <button type="button" data-ansicht="rate" aria-pressed="false">Inflationsrate</button>
+        </div>
+      </div>
+      <div class="diagramm-karte">
+        <div class="diagramm" id="diagramm" tabindex="0" role="img" aria-label="Diagramm wird geladen"></div>
+        <div class="tipp" id="tipp" hidden></div>
+        <ul class="legende" id="legende" aria-hidden="true"></ul>
+      </div>
+      <p class="klein" id="verlauf-hinweis">Mit der Maus, dem Finger oder den Pfeiltasten lassen sich einzelne Monate ansehen.</p>
+    </section>
+
+    <section class="block" id="anpassungen" aria-labelledby="anpassungen-titel">
+      <div class="verlauf-kopf">
+        <h2 id="anpassungen-titel">Gehaltsanpassungen</h2>
+        <div class="umschalter" role="group" aria-label="Rhythmus der Gehaltsanpassung" id="rhythmus">
+          <button type="button" data-monate="12" aria-pressed="false">jährlich</button>
+          <button type="button" data-monate="24" aria-pressed="true">alle 2 Jahre</button>
+          <button type="button" data-monate="36" aria-pressed="false">alle 3 Jahre</button>
+        </div>
+      </div>
+      <p class="breit anp-text" id="anp-text">Wird das Gehalt regelmäßig um den Preisanstieg seit der letzten Anpassung erhöht, hat es danach wieder genau die Kaufkraft vom Anfang. Dazwischen sinkt sie, bis zur nächsten Erhöhung.</p>
+      <ul class="kennzahlen kennzahlen-anp" aria-label="Durchschnittswerte der Anpassungen">
+        <li><b id="a-mittel">–</b><span id="a-mittel-text">Ø nötige Erhöhung je Anpassung</span></li>
+        <li class="nachhol"><b id="a-nachhol">–</b><span>Ø Erhöhung je Anpassung mit Nachholung</span></li>
+        <li><b id="a-jahr">–</b><span>Ø Preisanstieg pro Jahr</span></li>
+        <li><b id="a-luecke">–</b><span>Ø Kaufkraftlücke zwischen den Anpassungen</span></li>
+      </ul>
+      <div class="tabelle-rahmen" id="anp-rahmen">
+        <table class="tabelle" id="anp-tabelle">
+          <caption class="sr-only">Nötige Gehaltserhöhungen je Anpassung</caption>
+          <thead><tr><th scope="col">Anpassung</th><th scope="col">Nötige Erhöhung</th><th scope="col">Gehalt danach</th><th scope="col" class="nachhol">Mit Nachholung</th><th scope="col">Gehalt mit Nachholung</th><th scope="col">Preise seit Start</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="rechnung" aria-labelledby="rechnung-titel">
+      <h2 id="rechnung-titel">So wird gerechnet</h2>
+      <div class="raster drei">
+        <div class="kachel formel">
+          <h3>Gehalt mit gleicher Kaufkraft</h3>
+          <p class="gleichung">Gehalt × <span>VPI Vergleichsmonat</span> ÷ <span>VPI Startmonat</span></p>
+          <p>Der Verbraucherpreisindex (VPI) gibt an, was ein fester Warenkorb kostet, gemessen an einem Basisjahr (derzeit 2020 = 100). Steigt er von 100 auf 125, kostet derselbe Einkauf ein Viertel mehr – das Gehalt müsste also ebenfalls um 25 % steigen.</p>
+          <p>Ohne Gehalt damals rechnet der Rechner zurück: heutiges Gehalt × VPI Startmonat ÷ VPI Vergleichsmonat ergibt das Gehalt, das damals dieselbe Kaufkraft hatte.</p>
+        </div>
+        <div class="kachel formel">
+          <h3>Kaufkraftverlust</h3>
+          <p class="gleichung">1 − <span>VPI Startmonat</span> ÷ <span>VPI Vergleichsmonat</span></p>
+          <p>Im selben Beispiel kauft ein unverändertes Gehalt nur noch 100 ÷ 125 = 80 % dessen, was es früher wert war: ein Verlust von 20 %. Beide Zahlen stimmen, sie beantworten nur verschiedene Fragen – 25 % mehr Gehalt gleichen 20 % weniger Kaufkraft genau aus.</p>
+        </div>
+        <div class="kachel formel">
+          <h3>D-Mark</h3>
+          <p class="gleichung">1 € = 1,95583 DM</p>
+          <p>Umgerechnet wird zum Kurs der Bargeldumstellung am 1. Januar 2002, als Gehälter von D-Mark auf Euro wechselten. Der Kurs stand schon seit 1999 unwiderruflich fest und galt unverändert. Weil er ein fester Faktor ist, ist es für das Ergebnis gleich, ob man das Gehalt bis 2001 in D-Mark fortschreibt und dann umrechnet oder gleich umrechnet; die Preisentwicklung bildet allein der Index ab.</p>
+        </div>
+      </div>
+      <p class="breit">Gerechnet wird direkt mit den Indexständen, nicht mit aneinandergereihten Inflationsraten. Die veröffentlichten Raten sind auf eine Nachkommastelle gerundet; verkettet man sie über viele Jahre, summieren sich die Rundungsfehler. Mit den Indexständen gehen nur zwei Werte in die Rechnung ein, die Abweichung bleibt unabhängig vom Zeitraum klein.</p>
+    </section>
+
+    <section class="block" id="grenzen" aria-labelledby="grenzen-titel">
+      <h2 id="grenzen-titel">Was der Index misst – und was nicht</h2>
+      <div class="raster zwei">
+        <div class="kachel">
+          <h3>Ein durchschnittlicher Warenkorb</h3>
+          <p>Der Verbraucherpreisindex bildet die Preise ab, die private Haushalte in Deutschland im Durchschnitt zahlen, gewichtet nach ihren Ausgaben: Miete und Energie, Lebensmittel, Verkehr, Freizeit und vieles mehr. Wer etwa einen größeren Teil des Geldes für Miete oder Lebensmittel ausgibt, erlebt eine andere, persönliche Teuerung. Das Statistische Bundesamt bietet dafür einen <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/_inhalt.html">persönlichen Inflationsrechner</a>, in dem sich die Gewichte anpassen lassen.</p>
+        </div>
+        <div class="kachel">
+          <h3>Brutto ist nicht netto</h3>
+          <p>Der Rechner vergleicht Beträge, keine Abzüge. Steuern und Sozialabgaben haben sich seit 1991 mehrfach geändert, sodass ein brutto gleich starkes Gehalt netto mehr oder weniger Kaufkraft bedeuten kann. Am aussagekräftigsten ist der Vergleich, wenn damals und heute dieselbe Größe eingegeben wird – also beide Male brutto oder beide Male netto.</p>
+        </div>
+        <div class="kachel">
+          <h3>Inflation und Verbraucherpreisindex</h3>
+          <p>Der Index ist ein Niveau, die Inflationsrate seine Veränderung – in Deutschland meist gegenüber dem Vorjahresmonat. Die Ansicht „Inflationsrate“ im Diagramm wird aus denselben, auf eine Nachkommastelle gerundeten Indexständen berechnet; in einzelnen Monaten kann sie deshalb um ein Zehntel von der amtlich gemeldeten Rate abweichen.</p>
+        </div>
+        <div class="kachel">
+          <h3>Vorläufige Werte</h3>
+          <p>Neue Monatswerte erscheinen etwa Mitte des Folgemonats. In seltenen Fällen werden jüngere Werte nachträglich korrigiert, und alle paar Jahre stellt das Statistische Bundesamt auf ein neues Basisjahr um. Der Rechner lädt deshalb jede Nacht die ganze Reihe neu.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="daten" aria-labelledby="daten-titel">
+      <h2 id="daten-titel">Daten</h2>
+      <div class="raster zwei-ungleich">
+        <div>
+          <p>Grundlage ist die Tabelle <strong>61111-0002</strong> „Verbraucherpreisindex: Deutschland, Monate“ aus der Datenbank GENESIS-Online des Statistischen Bundesamts, als lückenlose Monatsreihe ab Januar 1991. Ein Abruf über die Schnittstelle von GENESIS holt die Reihe jede Nacht, prüft sie auf Lücken und unplausible Werte und übernimmt sie erst dann. Schlägt eine Prüfung fehl, bleibt der vorherige Stand erhalten.</p>
+          <p>Der Quelltext von Seite und Abruf steht unter MIT-Lizenz auf <a href="https://github.com/rony-x2/inflationsrechner">GitHub</a>.</p>
+          <p>Quelle: Statistisches Bundesamt (Destatis), GENESIS-Online, Tabelle 61111-0002; <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a>. Die Berechnungen auf dieser Seite sind eigene Berechnungen auf Grundlage dieser Daten.</p>
+        </div>
+        <ul class="kennzahlen kennzahlen-daten" id="daten-zahlen" aria-label="Datenstand">
+          <li><b id="d-monate">–</b><span>Monatswerte</span></li>
+          <li><b id="d-zeitraum">–</b><span>Zeitraum</span></li>
+          <li><b id="d-basis">–</b><span>Basisjahr = 100</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="datenschutz" aria-labelledby="datenschutz-titel">
+      <div class="hinweisbox ds">
+        <h2 id="datenschutz-titel">Datenschutz</h2>
+        <p>Die Seite lädt vom Server nur die Indexwerte. Alles Weitere rechnet der Browser auf dem eigenen Gerät; eingegebene Beträge werden nicht übertragen, nicht gespeichert und nicht ausgewertet. Es gibt keine Cookies und keine Zählung der Besuche.</p>
+        <p>„Eingaben speichern“ legt die Eingaben nur im Speicher dieses Browsers ab (localStorage), damit sie beim nächsten Besuch wieder da sind; „Zurücksetzen“ stellt die Voreinstellung wieder her und löscht den gespeicherten Stand. Auch dabei wird nichts übertragen.</p>
+        <p>„Link kopieren“ schreibt die Eingaben in den Teil der Adresse hinter dem Zeichen #. Dieser Teil wird beim Aufruf nicht an den Server geschickt – er ist aber für alle sichtbar, mit denen der Link geteilt wird.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <div class="rahmen">
+      <p><a href="https://deutschkaemer.info">deutschkaemer.info</a> · <a href="https://github.com/rony-x2/inflationsrechner">Quelltext</a> · Daten: <a href="https://www-genesis.destatis.de/">Statistisches Bundesamt (Destatis)</a>, <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a></p>
+    </div>
+  </footer>
+  <script src="seite.js?v=7" defer></script>
+</body>
+</html>
